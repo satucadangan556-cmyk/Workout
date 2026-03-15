@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workout Schedule 4x/Minggu</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --card: #111;
+    --border: #1f1f1f;
+    --muted: #555;
+    --faint: #333;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: #fff;
+    min-height: 100vh;
+  }
+
+  .display { font-family: 'Bebas Neue', Impact, sans-serif; }
+
+  /* HEADER */
+  #header {
+    padding: 28px 20px 20px;
+    border-bottom: 2px solid #1f1f1f;
+    transition: background 0.4s ease, border-color 0.4s ease;
+  }
+  .header-inner { max-width: 600px; margin: 0 auto; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .header-sub { font-size: 11px; letter-spacing: 3px; font-weight: 600; text-transform: uppercase; margin-bottom: 4px; transition: color 0.3s; }
+  .header-title { font-size: 36px; letter-spacing: 2px; line-height: 1; }
+  .header-label { font-size: 18px; letter-spacing: 3px; margin-top: 2px; transition: color 0.3s; }
+  .header-right { text-align: right; }
+  .header-day-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .header-day { font-size: 22px; letter-spacing: 2px; }
+
+  /* WEEK STRIP */
+  .week-strip { display: flex; gap: 6px; margin-top: 8px; }
+  .week-dot {
+    flex: 1; text-align: center; padding: 8px 4px; border-radius: 8px;
+    cursor: default; transition: transform 0.2s ease;
+    border: 1px solid var(--faint); background: #1a1a1a;
+  }
+  .week-dot.workout { cursor: pointer; }
+  .week-dot.workout:hover { transform: scale(1.05); }
+  .week-dot-name { font-size: 9px; font-weight: 600; letter-spacing: 1px; font-family: 'DM Sans', sans-serif; }
+  .week-dot-icon { font-size: 11px; margin-top: 2px; }
+
+  /* DAY TABS */
+  .tabs-wrap { max-width: 600px; margin: 0 auto; display: flex; gap: 8px; padding: 16px 20px; }
+  .tab-btn {
+    flex: 1; padding: 10px 6px; border-radius: 10px;
+    background: #161616; color: var(--muted); border: none; cursor: pointer;
+    font-family: 'Bebas Neue', Impact, sans-serif; font-size: 13px; letter-spacing: 1px;
+    transition: all 0.2s ease;
+  }
+  .tab-btn:hover { transform: translateY(-2px); }
+  .tab-btn.active { color: #000; }
+  .tab-sub { font-family: 'DM Sans', sans-serif; font-size: 8px; letter-spacing: 1px; font-weight: 600; margin-top: 2px; }
+
+  /* CONTENT */
+  .content { max-width: 600px; margin: 0 auto; padding: 0 20px 32px; }
+
+  /* PAIR BADGES */
+  .pair-badges { display: flex; gap: 8px; margin-bottom: 16px; }
+  .pair-badge {
+    flex: 1; padding: 10px 14px; border-radius: 10px;
+    display: flex; align-items: center; gap: 8px;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .pair-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .pair-name { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 16px; letter-spacing: 1px; }
+  .pair-count { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+  .section-label { font-size: 11px; color: #444; letter-spacing: 2px; margin-bottom: 12px; font-weight: 600; }
+
+  /* MUSCLE CARDS */
+  .muscle-card {
+    margin-bottom: 12px; border-radius: 14px;
+    background: var(--card); border: 1px solid var(--border);
+    overflow: hidden; transition: transform 0.3s ease, border-color 0.3s ease;
+    box-shadow: 0 0 30px rgba(255,255,255,0.03);
+  }
+  .muscle-card:hover { transform: translateY(-2px); }
+
+  .muscle-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .muscle-left { display: flex; align-items: center; gap: 12px; }
+  .muscle-bar { width: 4px; height: 32px; border-radius: 2px; }
+  .muscle-name { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 22px; letter-spacing: 2px; }
+  .muscle-excount { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .chevron {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; transition: transform 0.3s ease, background 0.3s, border-color 0.3s;
+  }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* EXERCISES */
+  .exercise-list { padding: 0 18px 16px; display: none; }
+  .exercise-list.open { display: block; }
+  .exercise-divider { height: 1px; margin-bottom: 14px; }
+
+  .exercise-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 8px; gap: 12px; border-radius: 8px;
+    transition: background 0.15s ease;
+  }
+  .exercise-row:hover { background: rgba(255,255,255,0.04); }
+  .exercise-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+  .ex-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; flex-shrink: 0;
+  }
+  .ex-name { font-size: 14px; color: #eee; font-weight: 500; }
+  .ex-note { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .ex-sets {
+    padding: 4px 10px; border-radius: 6px;
+    font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+
+  /* TIPS */
+  .tips-card { margin-top: 20px; padding: 16px 18px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); }
+  .tips-title { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 16px; letter-spacing: 2px; margin-bottom: 10px; transition: color 0.3s; }
+  .tips-body { font-size: 13px; color: #666; line-height: 1.8; }
+
+  .footer-label { text-align: center; margin-top: 20px; font-size: 11px; color: var(--faint); letter-spacing: 2px; }
+
+  /* EXERCISE NAME CLICKABLE */
+  .ex-name {
+    font-size: 14px; color: #eee; font-weight: 500;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: color 0.15s;
+  }
+  .ex-name:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* MODAL OVERLAY */
+  #mediaModal {
+    display: none; position: fixed; inset: 0; z-index: 999;
+    background: rgba(0,0,0,0.88); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  #mediaModal.open { display: flex; }
+  .modal-box {
+    background: #141414; border-radius: 18px; border: 1px solid #2a2a2a;
+    max-width: 500px; width: 100%; overflow: hidden;
+    animation: modalIn 0.25s ease forwards;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.94) translateY(12px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 18px; border-bottom: 1px solid #1f1f1f;
+  }
+  .modal-title { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 20px; letter-spacing: 2px; }
+  .modal-close {
+    width: 30px; height: 30px; border-radius: 50%; border: 1px solid #333;
+    background: #1f1f1f; color: #888; font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+  }
+  .modal-close:hover { background: #333; color: #fff; }
+  .modal-media { width: 100%; background: #0a0a0a; min-height: 220px; display: flex; align-items: center; justify-content: center; }
+  .modal-media img { width: 100%; max-height: 340px; object-fit: contain; display: block; }
+  .modal-media video { width: 100%; max-height: 340px; display: block; }
+  .modal-placeholder {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; padding: 40px 20px; color: #333; text-align: center;
+  }
+  .modal-placeholder .ph-icon { font-size: 40px; opacity: 0.35; }
+  .modal-placeholder .ph-filename { font-size: 11px; color: #3a3a3a; letter-spacing: 1px; margin-top: 4px; font-family: monospace; background: #1a1a1a; padding: 4px 10px; border-radius: 6px; }
+  .modal-placeholder .ph-hint { font-size: 12px; color: #333; line-height: 1.6; max-width: 260px; }
+  .modal-note { padding: 14px 18px; font-size: 13px; color: #555; line-height: 1.6; border-top: 1px solid #1f1f1f; }
+  .modal-sets { padding: 10px 18px 0; }
+  .modal-sets-badge { display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+
+  /* ANIMATIONS */
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in { animation: fadeSlide 0.3s ease forwards; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: #111; }
+  ::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div>
+        <div class="header-sub display" id="hSub">Program Latihan 4x/Minggu</div>
+        <div class="header-title display" id="hTitle">💪 Hari 1</div>
+        <div class="header-label display" id="hLabel">DADA + TRICEP</div>
+      </div>
+      <div class="header-right">
+        <div class="header-day-label">Disarankan</div>
+        <div class="header-day display" id="hDay">Senin</div>
+      </div>
+    </div>
+    <div class="week-strip" id="weekStrip"></div>
+  </div>
+</div>
+
+<div class="tabs-wrap" id="tabsWrap"></div>
+
+<div class="content" id="content"></div>
+
+<!-- MEDIA MODAL -->
+<div id="mediaModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Exercise</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-sets" id="modalSets"></div>
+    <div class="modal-media" id="modalMedia"></div>
+    <div class="modal-note" id="modalNote"></div>
+  </div>
+</div>
+
+<script>
+const schedule = [
+  {
+    day: "Hari 1", label: "CHEST + TRICEP", theme: "#FF6B35", bg: "#1a0a05",
+    icon: "💪", suggested: "Senin",
+    muscles: [
+      { group: "Chest", color: "#FF6B35", exercises: [
+        { name: "Low to High Flyes", sets: "2 x 8-12", note: "Lower to upper chest" },
+        { name: "Chest Flyes", sets: "2 x 8-12", note: "Full chest stretch" },
+        { name: "High to Low Flyes", sets: "2 x 8-12", note: "Upper to lower chest" },
+      ]},
+      { group: "Tricep", color: "#FFF176", exercises: [
+        { name: "Overhead Tricep Extensions", sets: "2 x 8-12", note: "Long head stretch" },
+        { name: "Resistance Band Tricep Pushdown", sets: "2 x 8-12", note: "Isolasi kabel/band" },
+      ]},
+    ],
+    tips: "• Flyes dari berbagai sudut = stimulasi chest lebih menyeluruh\n• Tricep sudah hangat setelah chest — langsung gas\n• Rest 60 detik antar set, fokus pada kontraksi"
+  },
+  {
+    day: "Hari 2", label: "BACK + BICEP", theme: "#4FC3F7", bg: "#010d14",
+    icon: "🔥", suggested: "Selasa",
+    muscles: [
+      { group: "Back", color: "#4FC3F7", exercises: [
+        { name: "Arm Pulldown", sets: "2 x 8-12", note: "Straight arm — lat isolasi" },
+        { name: "Lat Pulldown", sets: "2 x 8-12", note: "Width builder" },
+        { name: "Supinated Lat Pulldown", sets: "2 x 8-12", note: "Lower lat focus" },
+        { name: "Underhand Row", sets: "2 x 8-12", note: "Mid back thickness" },
+      ]},
+      { group: "Bicep", color: "#B39DDB", exercises: [
+        { name: "Bicep Curls", sets: "2 x 8-12", note: "Mass builder" },
+        { name: "Hammer Curls", sets: "2 x 8-12", note: "Brachialis + forearm" },
+        { name: "Crossbody Hammer Curls", sets: "2 x 8-12", note: "Long head isolasi" },
+      ]},
+    ],
+    tips: "• Bicep sudah hangat setelah semua gerakan pulling\n• Supinated grip = lebih banyak bicep terlibat saat row\n• Squeeze di puncak setiap gerakan curl"
+  },
+  {
+    day: "Hari 3", label: "LEGS + CORE", theme: "#66BB6A", bg: "#010d05",
+    icon: "🦵", suggested: "Kamis",
+    muscles: [
+      { group: "Leg", color: "#66BB6A", exercises: [
+        { name: "Squat", sets: "2 x 8-12", note: "Compound utama" },
+        { name: "Lunges", sets: "2 x 8-12", note: "Unilateral — keseimbangan" },
+        { name: "Calf Raises", sets: "2 x 8-12", note: "Slow tempo, squeeze atas" },
+      ]},
+      { group: "Core", color: "#A5D6A7", exercises: [
+        { name: "Crunch", sets: "2 x 8-12", note: "Upper abs" },
+        { name: "Plank", sets: "2 x 30-60 detik", note: "Stabilitas full core" },
+        { name: "Russian Twist", sets: "2 x 8-12", note: "Oblique" },
+        { name: "Leg Raises", sets: "2 x 8-12", note: "Lower abs" },
+      ]},
+    ],
+    tips: "• Squat & lunges di awal saat tenaga penuh\n• Core dikerjakan di akhir sebagai finisher\n• Lunges: jaga torso tegak lurus sepanjang gerakan"
+  },
+  {
+    day: "Hari 4", label: "SHOULDERS + TRAPZ", theme: "#CE93D8", bg: "#0d0114",
+    icon: "⚡", suggested: "Sabtu",
+    muscles: [
+      { group: "Shoulders", color: "#CE93D8", exercises: [
+        { name: "Shoulders Press", sets: "2 x 8-12", note: "Compound utama" },
+        { name: "Lateral Raises", sets: "2 x 8-12", note: "Medial deltoid" },
+        { name: "Face Pulls", sets: "2 x 8-12", note: "Rear delt + rotator cuff" },
+      ]},
+      { group: "Trapezius", color: "#80DEEA", exercises: [
+        { name: "Standing Shrug", sets: "2 x 8-12", note: "Upper trap — hold di atas" },
+        { name: "Standing Roll In Out Shrug", sets: "2 x 8-12", note: "Full trap activation" },
+      ]},
+    ],
+    tips: "• Shoulders press di awal saat bahu masih fresh\n• Face pulls penting untuk kesehatan rotator cuff jangka panjang\n• Shrug: jangan pakai momentum, gerak slow & controlled"
+  },
+];
+
+const weekDays = ["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
+const workoutMap = { Senin:0, Selasa:1, Kamis:2, Sabtu:3 };
+const restDays = ["Rabu","Jumat","Minggu"];
+
+// ============================================================
+// MEDIA FILE MAPPING
+// Taruh file foto/video di folder yang sama dengan HTML ini.
+// Format yang didukung: jpg, jpeg, png, gif, mp4, webm, mov
+// Ganti nilai di sebelah kanan dengan nama file kamu.
+// Contoh: "squat": "squat.mp4"  atau  "squat": "squat.jpg"
+// ============================================================
+const mediaFiles = {
+  "Low to High Flyes":                  "low-to-high-flyes.mp4",
+  "Chest Flyes":                        "chest-flyes.mp4",
+  "High to Low Flyes":                  "high-to-low-flyes.mp4",
+  "Overhead Tricep Extensions":         "overhead-tricep-extensions.mp4",
+  "Resistance Band Tricep Pushdown":    "band-tricep-pushdown.mp4",
+
+  "Arm Pulldown":                       "arm-pulldown.mp4",
+  "Lat Pulldown":                       "lat-pulldown.mp4",
+  "Supinated Lat Pulldown":             "supinated-lat-pulldown.mp4",
+  "Underhand Row":                      "underhand-row.mp4",
+  "Bicep Curls":                        "bicep-curls.mp4",
+  "Hammer Curls":                       "hammer-curls.mp4",
+  "Crossbody Hammer Curls":             "crossbody-hammer-curls.mp4",
+
+  "Squat":                              "squat.mp4",
+  "Lunges":                             "lunges.mp4",
+  "Calf Raises":                        "calf-raises.mp4",
+  "Crunch":                             "crunch.mp4",
+  "Plank":                              "plank.mp4",
+  "Russian Twist":                      "russian-twist.mp4",
+  "Leg Raises":                         "leg-raises.mp4",
+
+  "Shoulders Press":                    "shoulders-press.mp4",
+  "Lateral Raises":                     "lateral-raises.mp4",
+  "Face Pulls":                         "face-pulls.mp4",
+  "Standing Shrug":                     "standing-shrug.mp4",
+  "Standing Roll In Out Shrug":         "roll-in-out-shrug.mp4",
+};
+
+// ============================================================
+// MODAL LOGIC
+// ============================================================
+let currentModalColor = "#fff";
+
+function openModal(exName, exNote, exSets, color) {
+  currentModalColor = color;
+  document.getElementById('modalTitle').textContent = exName;
+  document.getElementById('modalTitle').style.color = color;
+
+  // sets badge
+  const setsEl = document.getElementById('modalSets');
+  setsEl.innerHTML = `<span class="modal-sets-badge" style="background:${hexToRgba(color,0.12)};border:1px solid ${hexToRgba(color,0.3)};color:${color}">${exSets}</span>`;
+
+  // media
+  const mediaEl = document.getElementById('modalMedia');
+  mediaEl.innerHTML = '';
+  const filename = mediaFiles[exName];
+
+  if (filename) {
+    const ext = filename.split('.').pop().toLowerCase();
+    const isVideo = ['mp4','webm','mov'].includes(ext);
+    if (isVideo) {
+      const vid = document.createElement('video');
+      vid.src = filename; vid.controls = true; vid.autoplay = true;
+      vid.loop = true; vid.muted = true; vid.playsInline = true;
+      vid.onerror = () => showPlaceholder(mediaEl, filename, color);
+      mediaEl.appendChild(vid);
+    } else {
+      const img = document.createElement('img');
+      img.src = filename; img.alt = exName;
+      img.onerror = () => showPlaceholder(mediaEl, filename, color);
+      mediaEl.appendChild(img);
+    }
+  } else {
+    showPlaceholder(mediaEl, '(belum diset)', color);
+  }
+
+  // note
+  document.getElementById('modalNote').textContent = exNote;
+
+  // show
+  const modal = document.getElementById('mediaModal');
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function showPlaceholder(container, filename, color) {
+  container.innerHTML = `
+    <div class="modal-placeholder">
+      <div class="ph-icon">📂</div>
+      <div style="font-size:13px;color:#555;font-weight:500">File belum ditemukan</div>
+      <div class="ph-filename">${filename}</div>
+      <div class="ph-hint">Taruh file foto/video dengan nama ini di folder yang sama dengan file HTML</div>
+    </div>
+  `;
+}
+
+function closeModal() {
+  const modal = document.getElementById('mediaModal');
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+  // pause any video
+  const vid = modal.querySelector('video');
+  if (vid) vid.pause();
+}
+
+// close on backdrop click
+document.getElementById('mediaModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+// close on ESC
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+let activeDay = 0;
+let expandedMuscles = {};
+
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function renderHeader() {
+  const d = schedule[activeDay];
+  const header = document.getElementById('header');
+  header.style.background = `linear-gradient(135deg, ${d.bg} 0%, #0a0a0a 100%)`;
+  header.style.borderBottomColor = hexToRgba(d.theme, 0.13);
+  document.getElementById('hSub').style.color = d.theme;
+  document.getElementById('hTitle').textContent = `${d.icon} ${d.day}`;
+  document.getElementById('hLabel').textContent = d.label;
+  document.getElementById('hLabel').style.color = d.theme;
+  document.getElementById('hDay').textContent = d.suggested;
+
+  // week strip
+  const strip = document.getElementById('weekStrip');
+  strip.innerHTML = '';
+  weekDays.forEach(day => {
+    const wIdx = workoutMap[day];
+    const isActive = wIdx === activeDay;
+    const isWorkout = wIdx !== undefined;
+    const isRest = restDays.includes(day);
+    const s = isWorkout ? schedule[wIdx] : null;
+
+    const dot = document.createElement('div');
+    dot.className = 'week-dot' + (isWorkout ? ' workout' : '');
+    dot.style.background = isActive ? d.theme : isWorkout ? hexToRgba(s.theme, 0.13) : '#1a1a1a';
+    dot.style.borderColor = isActive ? d.theme : isWorkout ? hexToRgba(s.theme, 0.27) : '#2a2a2a';
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'week-dot-name';
+    nameEl.textContent = day.slice(0,3).toUpperCase();
+    nameEl.style.color = isActive ? '#000' : isWorkout ? s.theme : '#444';
+
+    const iconEl = document.createElement('div');
+    iconEl.className = 'week-dot-icon display';
+    iconEl.textContent = isRest ? '—' : isWorkout ? s.icon : '?';
+    iconEl.style.color = isActive ? '#000' : isRest ? '#555' : '#fff';
+
+    dot.appendChild(nameEl);
+    dot.appendChild(iconEl);
+    if (isWorkout) dot.addEventListener('click', () => switchDay(wIdx));
+    strip.appendChild(dot);
+  });
+}
+
+function renderTabs() {
+  const wrap = document.getElementById('tabsWrap');
+  wrap.innerHTML = '';
+  schedule.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn display' + (i === activeDay ? ' active' : '');
+    btn.style.background = i === activeDay ? s.theme : '#161616';
+    btn.style.color = i === activeDay ? '#000' : '#555';
+    btn.innerHTML = `${s.day}<div class="tab-sub">${s.suggested.toUpperCase()}</div>`;
+    btn.addEventListener('click', () => switchDay(i));
+    wrap.appendChild(btn);
+  });
+}
+
+function renderContent() {
+  const d = schedule[activeDay];
+  const content = document.getElementById('content');
+  content.innerHTML = '';
+  content.classList.remove('animate-in');
+  void content.offsetWidth;
+  content.classList.add('animate-in');
+
+  // pair badges
+  const badges = document.createElement('div');
+  badges.className = 'pair-badges';
+  d.muscles.forEach(m => {
+    const b = document.createElement('div');
+    b.className = 'pair-badge';
+    b.style.background = hexToRgba(m.color, 0.08);
+    b.style.border = `1px solid ${hexToRgba(m.color, 0.27)}`;
+    b.innerHTML = `
+      <div class="pair-dot" style="background:${m.color}"></div>
+      <span class="pair-name" style="color:${m.color}">${m.group.toUpperCase()}</span>
+      <span class="pair-count">${m.exercises.length} ex</span>
+    `;
+    badges.appendChild(b);
+  });
+  content.appendChild(badges);
+
+  const totalEx = d.muscles.reduce((a,m) => a + m.exercises.length, 0);
+  const secLabel = document.createElement('div');
+  secLabel.className = 'section-label';
+  secLabel.textContent = `TOTAL — ${totalEx} LATIHAN`;
+  content.appendChild(secLabel);
+
+  // muscle cards
+  d.muscles.forEach((muscle, mi) => {
+    const card = document.createElement('div');
+    card.className = 'muscle-card';
+    const isExpanded = expandedMuscles[`${activeDay}-${mi}`];
+    if (isExpanded) card.style.borderColor = hexToRgba(muscle.color, 0.4);
+
+    const header = document.createElement('div');
+    header.className = 'muscle-header';
+    if (isExpanded) header.style.background = hexToRgba(muscle.color, 0.07);
+    header.innerHTML = `
+      <div class="muscle-left">
+        <div class="muscle-bar" style="background:${muscle.color}"></div>
+        <div>
+          <div class="muscle-name" style="color:${muscle.color}">${muscle.group.toUpperCase()}</div>
+          <div class="muscle-excount">${muscle.exercises.length} latihan</div>
+        </div>
+      </div>
+      <div class="chevron ${isExpanded ? 'open' : ''}" style="background:${hexToRgba(muscle.color,0.13)};border:1px solid ${hexToRgba(muscle.color,0.27)};color:${muscle.color}">▼</div>
+    `;
+
+    const exList = document.createElement('div');
+    exList.className = 'exercise-list' + (isExpanded ? ' open' : '');
+    exList.innerHTML = `<div class="exercise-divider" style="background:${hexToRgba(muscle.color,0.13)}"></div>`;
+
+    muscle.exercises.forEach((ex, ei) => {
+      const row = document.createElement('div');
+      row.className = 'exercise-row';
+
+      const hasMedia = !!mediaFiles[ex.name];
+      const mediaHint = hasMedia ? '🖼' : '📂';
+
+      row.innerHTML = `
+        <div class="exercise-left">
+          <div class="ex-num" style="background:${hexToRgba(muscle.color,0.13)};border:1px solid ${hexToRgba(muscle.color,0.27)};color:${muscle.color}">${ei+1}</div>
+          <div>
+            <div class="ex-name" title="Klik untuk lihat gerakan">
+              ${ex.name} <span style="font-size:10px;opacity:0.45">${mediaHint}</span>
+            </div>
+            <div class="ex-note">${ex.note}</div>
+          </div>
+        </div>
+        <div class="ex-sets" style="background:${hexToRgba(muscle.color,0.09)};border:1px solid ${hexToRgba(muscle.color,0.2)};color:${muscle.color}">${ex.sets}</div>
+      `;
+
+      // click on name to open modal
+      row.querySelector('.ex-name').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openModal(ex.name, ex.note, ex.sets, muscle.color);
+      });
+
+      exList.appendChild(row);
+    });
+
+    header.addEventListener('click', () => {
+      const key = `${activeDay}-${mi}`;
+      expandedMuscles[key] = !expandedMuscles[key];
+      renderContent();
+    });
+
+    card.appendChild(header);
+    card.appendChild(exList);
+    content.appendChild(card);
+  });
+
+  // tips
+  const tips = document.createElement('div');
+  tips.className = 'tips-card';
+  tips.innerHTML = `
+    <div class="tips-title" style="color:${d.theme}">📋 TIPS HARI INI</div>
+    <div class="tips-body">${d.tips.replace(/\n/g,'<br>')}</div>
+  `;
+  content.appendChild(tips);
+
+  const footer = document.createElement('div');
+  footer.className = 'footer-label';
+  footer.textContent = 'REST DAYS: RABU · JUMAT · MINGGU';
+  content.appendChild(footer);
+}
+
+function switchDay(idx) {
+  if (idx === activeDay) return;
+  activeDay = idx;
+  expandedMuscles = {};
+  renderHeader();
+  renderTabs();
+  renderContent();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// init
+renderHeader();
+renderTabs();
+renderContent();
+</script>
+</body>
+</html>
